@@ -21,6 +21,7 @@ https://drive.google.com/file/d/1ahBLzlRAJlHRlniUMgocTCucDQ4cvIGQ/view?usp=shari
 upon Download of the compressed release folder, below are the path to the Msi and Exe files
 
   release\bundle\msi\wallora_0.1.0_x64_en-US.msi
+  
   release\bundle\nsis\wallora_0.1.0_x64-setup.exe
 
 
