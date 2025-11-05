@@ -1,23 +1,25 @@
 import { Ionicons } from '@expo/vector-icons';
-import MaskedView from '@react-native-masked-view/masked-view';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
   Animated,
-  Easing,
   FlatList,
+  Platform,
+  ScrollView,
   Text,
   TouchableOpacity,
   View
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import WallpaperModal from '@/components/myModal';
-import { ABSTRACT, CITYSCAPES, NATURE, SavedWallpaper } from '@/constants/Specifications';
-import styles from '@/Stylesheets/CategoryScreen';
-import { WallpaperCardProps } from '@/type';
+import WallpaperModal from '../components/myModal';
 import SingleCategory from '../components/SingleCategory';
+import WebCategoryPreview from '../components/WebCategoryPreview';
+
+import Header from '../components/Header';
+import { ABSTRACT, CITYSCAPES, NATURE, SavedWallpaper } from '../constants/Specifications';
+import styles from '../Stylesheets/CategoryScreen';
+import { WallpaperCardProps } from '../type';
 
 const Categories = () => {
   const { name } = useLocalSearchParams<{ name?: string }>();
@@ -31,76 +33,80 @@ const Categories = () => {
   const categoryMap: Record<string, any> = { NATURE, ABSTRACT, CITYSCAPES };
   const data = categoryMap[categoryName] || NATURE;
 
-  const fadeInOutToast = () => {
-    setSelected((prev: any) => ({ ...prev, linkCopied: true }));
-    Animated.timing(toastAnim.current, {
-      toValue: 1,
-      duration: 300,
-      useNativeDriver: true,
-      easing: Easing.ease,
-    }).start(() => {
-      setTimeout(() => {
-        Animated.timing(toastAnim.current, {
-          toValue: 0,
-          duration: 400,
-          useNativeDriver: true,
-          easing: Easing.ease,
-        }).start(() => {
-          setSelected((prev: any) => ({ ...prev, linkCopied: false }));
-        });
-      }, 2000);
-    });
+  const saveAsFaveTask = () => {
+    if (!selected) return;
+    const alreadySaved = SavedWallpaper.some(
+      (item) => item.id && item.title === selected.id && selected.title
+    );
+
+    if (alreadySaved) return alert('Wallpaper already exists in Favorites');
+    SavedWallpaper.push({ ...selected, liked: true });
+    router.push('/(Drawer)/favourites');
   };
 
-
-  const saveAsFaveTask = () => {
-  if (!selected) return; 
-
-  
-  const alreadySaved = SavedWallpaper.some(item => item.id && item.title === selected.id && selected.title);
-
-  if(alreadySaved)
-    return alert('Wallpaper already exist in Favourites')
-
-  if (!alreadySaved) {
-    SavedWallpaper.push({ ...selected, liked: true });
-  }
-
-   router.push("/(Drawer)/favourites");
-}
-
   return (
-    <View style={{ paddingTop: inset.top, paddingBottom: inset.bottom, ...styles.container }}>
-      
-      <View style={styles.headerRow}>
-        <View style={styles.logoRow}>
-          <View style={styles.logoMark}>
-            <MaskedView
-              maskElement={
-                <Text style={[styles.logoText, { backgroundColor: 'transparent' }]}>W</Text>
-              }
-            >
-              <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['#FF9A8B', '#FF6A88']}>
-                <Text style={[styles.logoText, { opacity: 0 }]}>W</Text>
-              </LinearGradient>
-            </MaskedView>
+  <View style={[styles.container, { paddingTop: inset.top, paddingBottom: inset.bottom }]}>
+    
+    <Header disable={true}/>
+    
+
+    <View style={styles.headerContainer}>
+      <TouchableOpacity onPress={() => router.back()} style={styles.backarrowSection}>
+        <Ionicons name="arrow-back" size={18} color="#111" />
+        <Text style={styles.backText}>Back to Categories</Text>
+      </TouchableOpacity>
+
+        <Text style={styles.heading}>{name}</Text>
+    </View>
+
+
+    {Platform.OS === 'web' ? (
+      <ScrollView
+        style={styles.webScrollContainer}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 60 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.webSplitContainer}>
+          <View style={styles.leftPane}>
+            <FlatList
+              data={data}
+              keyExtractor={(item) => item.id}
+              numColumns={3}
+              columnWrapperStyle={styles.columnWrapper}
+              showsVerticalScrollIndicator={false}
+              renderItem={({ item }) => (
+                <SingleCategory
+                  id={item.id}
+                  image={item.image}
+                  title={item.title}
+                  liked={item.liked}
+                  inSplitView={true}
+                  onPress={() => setSelected(item)}
+                />
+              )}
+            />
           </View>
-          <Text style={styles.appName}>Wallpaper Studio</Text>
-        </View>
-      </View>
-
-   
-      <View style={styles.contentContainer}>
-        <TouchableOpacity style={styles.backarrowSection} onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#111" />
-          <Text style={styles.backText}>Back to Categories</Text>
-        </TouchableOpacity>
-
-        <View style={styles.header}>
-          <Text style={styles.heading}>{name}</Text>
-        </View>
 
         
+          <View style={styles.rightPane}>
+            {selected ? (
+              <WebCategoryPreview
+                selected={selected}
+                onClose={()=> setSelected(null)}
+                onSaveFavorite={saveAsFaveTask}
+                onSetWallpaper={() => alert('Wallpaper set successfully')}
+              />
+            ) : (
+              <View style={styles.emptyPreview}>
+                <Text style={styles.emptyText}>Select a wallpaper to preview</Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </ScrollView>
+    ) : (
+      
+      <View style={styles.contentContainer}>
         <FlatList
           data={data}
           keyExtractor={(item) => item.id}
@@ -118,16 +124,19 @@ const Categories = () => {
           )}
         />
 
+        {selected && (
+          <WallpaperModal
+            selected={selected}
+            setSelected={setSelected}
+            onSaveFavorite={saveAsFaveTask}
+            onSetWallpaper={(item) => alert('Wallpaper set successfully')}
+          />
+        )}
 
-        <WallpaperModal
-          selected={selected}
-          setSelected={setSelected}
-          onSaveFavorite={saveAsFaveTask}
-          onSetWallpaper={(item) => alert('Wallpaper set successfully')}
-        />
       </View>
-    </View>
-  );
+    )}
+  </View>
+);
 };
 
 export default Categories;

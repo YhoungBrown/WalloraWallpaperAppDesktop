@@ -1,5 +1,5 @@
-import styles from '@/Stylesheets/CategoryCardStylesheet';
-import { CategoryCardProps } from '@/type';
+import styles from '../Stylesheets/CategoryCardStylesheet';
+import { CategoryCardProps } from '../type';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnimatePresence, MotiView } from 'moti';
 import React from 'react';

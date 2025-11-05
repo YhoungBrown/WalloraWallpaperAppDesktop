@@ -1,16 +1,26 @@
-import styles from '@/Stylesheets/SingleCategoryStylesheet';
-import { WallpaperCardProps } from '@/type';
+import styles from '../Stylesheets/SingleCategoryStylesheet';
+import { WallpaperCardProps } from '../type';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
 
-const SingleCategory = ({ image, title, id, liked = false, onPress }: WallpaperCardProps) => {
+
+
+interface Props extends WallpaperCardProps {
+  inSplitView?: boolean; 
+}
+
+const SingleCategory = ({ image, title, id, liked = false, onPress, inSplitView = false }: Props) => {
   return (
-    <TouchableOpacity activeOpacity={0.4} style={styles.card} onPress={onPress}>
-      <Image source={image} style={styles.image} />
+    <TouchableOpacity
+      activeOpacity={0.4}
+      style={[styles.card, inSplitView && styles.splitCard]} 
+      onPress={onPress}
+    >
+      <Image source={image} style={styles.image} resizeMode="cover" />
       <View style={styles.overlay}>
         <Text style={styles.title}>{`${title} ${id}`}</Text>
-        <Text style={styles.subtitle}>{title}</Text> 
+        <Text style={styles.subtitle}>{title}</Text>
       </View>
       <View style={styles.likedIconPosioning}>
         {liked ? (

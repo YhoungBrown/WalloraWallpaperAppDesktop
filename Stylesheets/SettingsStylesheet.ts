@@ -1,4 +1,4 @@
-import { SPECS } from "@/constants/Specifications";
+import { SPECS } from "../constants/Specifications"
 import { Dimensions, StyleSheet } from "react-native";
 
 const { width, height } = Dimensions.get("window");
@@ -9,7 +9,7 @@ const hp = (percentage: number): number => (height * percentage) / 100;
 const scale = (size: number): number => (width / 375) * size;
 const vScale = (size: number): number => (height / 812) * size;
 
-const styles = StyleSheet.create({
+const MobileStyles = StyleSheet.create({
   container: {
     paddingHorizontal: wp(4),
   },
@@ -164,4 +164,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default styles;
+export default MobileStyles;

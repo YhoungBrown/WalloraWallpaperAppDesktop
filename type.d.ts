@@ -44,3 +44,10 @@ export interface WallpaperModalProps {
   onSaveFavorite?: (item: WallpaperCardProps) => void;
   onSetWallpaper?: (item: WallpaperCardProps) => void;
 }
+
+export interface WebCategoryPreviewProps {
+  selected: WallpaperCardProps | null;
+  onClose: () => void;
+  onSaveFavorite?: (item: WallpaperCardProps) => void;
+  onSetWallpaper?: (item: WallpaperCardProps) => void;
+}

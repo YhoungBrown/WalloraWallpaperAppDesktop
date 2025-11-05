@@ -1,5 +1,5 @@
-import { SPECS } from "@/constants/Specifications";
-import { Dimensions, StyleSheet } from "react-native";
+import { SPECS } from "../constants/Specifications";
+import { Dimensions, Platform, StyleSheet } from "react-native";
 
 const { width, height } = Dimensions.get("window");
 
@@ -9,13 +9,18 @@ const hp = (percentage: number): number => (height * percentage) / 100;
 
 
 const styles = StyleSheet.create({
+    root: {
+    flex: 1,
+    minHeight: Platform.OS === 'web' ? ('80vh' as unknown as number) : undefined,
+    backgroundColor: "#f8f8f8"
+  },
   container: {
     flex: 1,
-    backgroundColor: SPECS.colors.bg,
   },
   scroll: {
     paddingHorizontal: wp(4),
     paddingBottom: hp(3),
+    flexGrow: 1,
   },
   center: {
     justifyContent: "center",
@@ -41,6 +46,17 @@ const styles = StyleSheet.create({
   },
   list: {
     marginTop: hp(0.8),
+    width: '100%',
+    maxWidth: 600,
+    alignSelf: 'center'
+  },
+  webList: {
+    flexDirection: "row", 
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: 20, 
+    maxWidth: 1100,
+    alignSelf: "center",
   },
 });
 
